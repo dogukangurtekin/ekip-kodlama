@@ -126,6 +126,29 @@
         el('button', { id: 'tmFeedBtn', class: 'tm-dock-hist', type: 'button', title: 'Son mesajlar', onclick: toggleFeed }, '📜'),
         el('div', { id: 'tmFeed', class: 'tm-feed tm-feed-pop', hidden: true, 'aria-live': 'polite' })));
     root.appendChild(el('div', { id: 'tmToast', class: 'tm-toast', role: 'status' }));
+    // mobil: yüzen düğme ile tam ekran editör + yan çevir uyarısı
+    (function () {
+        var mq = window.matchMedia('(max-width: 900px), (max-height: 520px) and (pointer: coarse)');
+        var rot = el('div', { id: 'tmRotate', class: 'tm-rotate', hidden: true }, el('span', { text: '📱↻ Daha rahat oynamak için telefonu yan çevir' }),
+            el('button', { type: 'button', onclick: function () { rot.hidden = true; } }, 'Tamam'));
+        function sync() {
+            document.body.classList.toggle('tm-portrait', window.innerHeight > window.innerWidth);
+            if (S.blocks) setTimeout(function () { try { S.blocks.resize(); } catch (e) { /* */ } }, 60);
+        }
+        function open(on) {
+            editorCol.classList.toggle('tm-ed-full', on);
+            document.body.classList.toggle('tm-ed-open', on);
+            if (on) { rot.hidden = false; setLang(S.lang, true); }
+            sync();
+        }
+        root.appendChild(el('button', { id: 'tmEdFab', class: 'tm-ed-fab', type: 'button', 'aria-label': 'Kod editörünü aç', onclick: function () { open(true); } }, '✏️', el('small', { text: 'Kod' })));
+        root.appendChild(rot);
+        var closeB = el('button', { class: 'tm-ed-close', type: 'button', onclick: function () { open(false); } }, '✕ Kapat');
+        editorCol.querySelector('.tm-ed-head').appendChild(closeB);
+        window.addEventListener('resize', sync); window.addEventListener('orientationchange', sync);
+        mq.addEventListener && mq.addEventListener('change', function () { if (!mq.matches) open(false); });
+        sync();
+    })();
     root.appendChild(el('div', { id: 'tmCenter', class: 'tm-center' }, el('div', { id: 'tmBubbles', class: 'tm-bubbles', 'aria-live': 'polite' })));
     root.appendChild(el('div', { id: 'tmTeacherHint', class: 'tm-teacher-hint', hidden: true, role: 'alert' }));
 

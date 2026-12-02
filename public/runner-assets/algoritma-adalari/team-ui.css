@@ -452,3 +452,39 @@ body.tm-theater-on .tm-center, body.tm-theater-on .tm-bubbles, body.tm-theater-o
 
 /* Yarışma bitince oyuna ait düğmeler, hazır çubuğu ve mesaj çubuğu görünmez */
 .tm-ended .tm-top-actions, .tm-ended #tmReadyBar, .tm-ended #tmDock, .tm-ended .tm-bubbles { display: none !important; }
+
+/* ================= Mobil: tam ekran editör (yüzen düğme) ================= */
+.tm-ed-fab, .tm-ed-close, .tm-rotate { display: none; }
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse) {
+    .tm-ed-fab { display: flex; position: fixed; right: 14px; bottom: 78px; z-index: 70; width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--tm-primary); color: #fff; font-size: 26px; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(2, 6, 23, .45); cursor: pointer; }
+    .tm-ed-fab small { position: absolute; bottom: -16px; font-size: 11px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+    body.tm-ed-open .tm-ed-fab, .tm-ended .tm-ed-fab { display: none !important; }
+    .tm-shell .tm-editor:not(.tm-ed-full) { display: none; }          /* küçük ekranda editör yalnız tam ekranda */
+    .tm-shell .tm-main { grid-template-columns: 1fr; }
+    .tm-editor.tm-ed-full { display: flex !important; flex-direction: column; position: fixed; inset: 0; z-index: 90; border-radius: 0; border: 0; padding: 8px; background: #fff; overflow: hidden; }
+    .tm-editor.tm-ed-full .tm-blockly, .tm-editor.tm-ed-full .tm-py { flex: 1 1 0; height: auto !important; min-height: 0; resize: none; }
+    .tm-editor.tm-ed-full .tm-ed-head { flex: 0 0 auto; }
+    .tm-editor.tm-ed-full .tm-ed-close { display: inline-flex; border: 1px solid var(--tm-line); background: #f8fafc; border-radius: 8px; padding: 6px 10px; font-weight: 800; cursor: pointer; }
+    .tm-editor.tm-ed-full .tm-hints, .tm-editor.tm-ed-full .tm-teamcode { flex: 0 0 auto; max-height: 20vh; overflow: auto; }
+    /* kompakt araç kutusu */
+    .tm-editor .blocklyToolboxDiv { width: 92px !important; }
+    .tm-editor .blocklyToolboxCategory { padding: 2px 0 !important; }
+    .tm-editor .blocklyTreeLabel, .tm-editor .blocklyToolboxCategoryLabel { font-size: 11px !important; line-height: 1.15 !important; white-space: normal !important; }
+    .tm-editor .blocklyTreeRow, .tm-editor .blocklyToolboxCategoryContainer { height: auto !important; min-height: 34px; padding: 2px 4px !important; margin: 0 !important; }
+    .tm-editor .blocklyFlyoutBackground { fill-opacity: .98; }
+    .tm-editor.tm-ed-full ~ .tm-dock { display: none; }
+    .tm-rotate { position: fixed; left: 8px; right: 8px; top: 8px; z-index: 95; background: #0f172a; color: #fff; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; align-items: center; gap: 8px; justify-content: space-between; }
+    body.tm-ed-open.tm-portrait .tm-rotate:not([hidden]) { display: flex; }
+    .tm-rotate button { border: 0; background: #334155; color: #fff; border-radius: 8px; padding: 4px 8px; font-weight: 800; }
+    body.tm-ed-open.tm-portrait .tm-editor.tm-ed-full { padding-top: 52px; }
+}
+@media (max-width: 900px), (max-height: 520px) and (pointer: coarse) {
+    .tm-editor.tm-ed-full .tm-ed-head { gap: 6px; margin-bottom: 4px; flex-wrap: nowrap; }
+    .tm-editor.tm-ed-full .tm-robot-badge { font-size: 13px; padding: 4px 8px; white-space: nowrap; }
+    .tm-editor.tm-ed-full .tm-tabs { gap: 4px; flex: 1; justify-content: flex-end; }
+    .tm-editor.tm-ed-full .tm-tab, .tm-editor.tm-ed-full .tm-ed-close { font-size: 13px; padding: 5px 8px; min-height: 0; line-height: 1.2; }
+    .tm-editor.tm-ed-full .tm-tab *, .tm-editor.tm-ed-full .tm-ed-close * { font-size: inherit; }
+    .tm-editor.tm-ed-full .tm-syntax { min-height: 0; margin: 0; }
+    .tm-editor.tm-ed-full .tm-save { display: none; }
+}
+body.tm-ed-open { overflow: hidden; }
