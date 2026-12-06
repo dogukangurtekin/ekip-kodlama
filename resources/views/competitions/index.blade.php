@@ -19,7 +19,7 @@
     <div class="cx-hero-icon">🏁</div>
     <div>
         <h1>Öğretmen / Yönetici</h1>
-        <p>Oyunu ayarla, oda kur. Öğrenciler 4 haneli kodla katılır, "Herkese Başlat" ile herkes aynı anda başlar.</p>
+        <p>Ekip görevini ayarla, oda kur. Öğrenciler 4 haneli kodla katılır, "Herkese Başlat" ile herkes aynı anda başlar.</p>
     </div>
     <div class="cx-chips"><span class="cx-chip">🏠 {{ $rooms->count() }} oda</span></div>
 </div>

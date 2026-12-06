@@ -32,7 +32,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(148,163,184,
 <body class="@yield('body_class')">
 <div class="app-wrap">
     <div class="app-top">
-        <a href="{{ route('home') }}">🤖 Canlı Ekip Kodlama</a>
+        <a href="{{ route('home') }}">&lt;/&gt; Canlı Ekip Kodlama</a>
         <small>Bilisimkod.com</small>
     </div>
     @if(session('ok'))<div class="flash">{{ session('ok') }}</div>@endif
