@@ -6,7 +6,7 @@
     var B = root.Blockly;
     if (!B) return;
 
-    var COL = { move: '#2563eb', item: '#db2777', loop: '#f59e0b', logic: '#0891b2', fn: '#dc2626', vari: '#7c3aed' };
+    var COL = { move: '#2563eb', item: '#4f46e5', loop: '#f59e0b', logic: '#0891b2', fn: '#dc2626', vari: '#7c3aed' };
     var CONDS = [
         ['hedefte değil', 'not hedefte()'],
         ['önü boş', 'onu_bos()'],
@@ -118,7 +118,27 @@
     };
 
     /** Çalışma alanını Python'a çevirir: { code, lineToBlock, blockCount } */
+    /**
+     * Ekip Görevi: program, en çok blok içeren yığındır (eşitse üstteki). Ona bağlı olmayan, kenarda kalan bloklar
+     * pasif (soluk) sayılır ve çalıştırılmaz. Fonksiyon tanımları zaten ayrı durur, onlara dokunulmaz.
+     */
+    function markLoose(ws) {
+        var main = null, best = 0;
+        ws.getTopBlocks(true).forEach(function (b) {
+            if (b.type === 'aa_fonk' || (b.isInsertionMarker && b.isInsertionMarker())) return;
+            var n = b.getDescendants(false).length;
+            if (n > best) { best = n; main = b; }
+        });
+        B.Events.disable();   // soluklaştırma "program değişti" sayılmasın
+        try {
+            ws.getAllBlocks(false).forEach(function (b) {
+                var root = b.getRootBlock(), loose = root !== main && root.type !== 'aa_fonk';
+                if (b.setDisabledReason) b.setDisabledReason(loose, 'aa_loose'); else b.setEnabled(!loose);
+            });
+        } finally { B.Events.enable(); }
+    }
     function generate(ws) {
+        if (ws.aaTeam) markLoose(ws);
         gen.init(ws);
         var tops = ws.getTopBlocks(true);
         var defs = tops.filter(function (b) { return b.type === 'aa_fonk'; });
@@ -145,8 +165,6 @@
             cats.push({ kind: 'category', name: 'Hareket', colour: COL.move, contents: [{ kind: 'label', text: 'Robotu yürüt, döndür, eşya al' }, blk('aa_ileri'), blk('aa_sola'), blk('aa_saga'), blk('aa_geri'), blk('aa_topla')] });
             cats.push({ kind: 'category', name: 'Ekip', colour: COL.team, contents: [{ kind: 'label', text: 'Arkadaşını bekle, ışıkla haber ver' }, blk('aa_bekle'), blk('aa_bekle_kadar'), blk('aa_sinyal_ver'), blk('aa_sinyali_indir')] });
             cats.push({ kind: 'category', name: 'Döngüler', colour: COL.loop, contents: [blk('aa_tekrarla'), blk('aa_surece_ekip')] });
-            cats.push({ kind: 'category', name: 'Koşullar', colour: COL.logic, contents: [blk('aa_eger_ekip')] });
-            cats.push({ kind: 'category', name: 'Fonksiyonlar', colour: COL.fn, contents: [blk('aa_fonk'), blk('aa_cagir')] });
             return { kind: 'categoryToolbox', contents: cats };
         }
         cats.push({ kind: 'category', name: 'Hareket', colour: COL.move, contents: [blk('aa_ileri'), blk('aa_sola'), blk('aa_saga'), blk('aa_topla')] });
@@ -196,6 +214,7 @@
                 grid: { spacing: 24, length: 2, colour: '#e2e8f0', snap: true }
             });
             sharpIcons(container);
+            ws.aaTeam = !!team;
             var ro = watchSize(container, ws);
             var self = {
                 ws: ws,

@@ -14,8 +14,8 @@
     var THREE_URL = SCRIPT_BASE + 'vendor/three.module.min.js';
     var threePromise = null;
 
-    var COLORS = [0x3b82f6, 0xec4899, 0x22c55e, 0xf59e0b];     // robot renkleri (2B ile aynı)
-    var PCOL = [0x8b5cf6, 0x06b6d4, 0xf97316, 0xec4899, 0x84cc16, 0xeab308];   // ışınlanma çiftleri
+    var COLORS = [0x3b82f6, 0xdc2626, 0x22c55e, 0xf59e0b];     // robot renkleri (2B ile aynı)
+    var PCOL = [0x8b5cf6, 0x06b6d4, 0xf97316, 0x64748b, 0x84cc16, 0xeab308];   // ışınlanma çiftleri
     var DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 
     function loadThree() {
@@ -312,7 +312,7 @@
         function makeItem(type, x, y) {
             var g = new THREE.Group(), m;
             if (type === 'c') { m = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), mat(0x22d3ee, { e: 0x06b6d4, ei: 1.1, r: 0.15, m: 0.3 })); m.scale.y = 1.35; }
-            else if (type === 'e') { m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), mat(0xe879f9, { e: 0xc026d3, ei: 1.4, r: 0.1, m: 0.4 })); }
+            else if (type === 'e') { m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), mat(0x34d399, { e: 0x059669, ei: 1.4, r: 0.1, m: 0.4 })); }
             else {
                 m = new THREE.Group();
                 var ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 10, 20), mat(0xfacc15, { m: 0.8, r: 0.25, e: 0xfacc15, ei: 0.5 })); ring.position.y = 0.17; m.add(ring);

@@ -34,7 +34,7 @@
 </div>
 <script>
 (() => {
-    const COLORS = ['#2563eb', '#db2777', '#16a34a', '#d97706'];
+    const COLORS = ['#2563eb', '#dc2626', '#16a34a', '#d97706'];
     const urls = {
         state: @json(route('competitions.team.state', $room)),
         assign: @json(route('competitions.team.assign', $room)),
