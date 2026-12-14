@@ -8,6 +8,8 @@ body{background:#F7F6F2;color:#16182B}
 .hm *{box-sizing:border-box}
 .hm-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center;padding:10px 0 26px}
 .hm-tag{display:inline-flex;gap:8px;align-items:center;font:700 12px Consolas,"Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:5px 10px;box-shadow:3px 3px 0 var(--ink)}
+.hm-brand{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.hm-brand img{display:block;width:150px;height:auto}
 .hm h1{font-size:clamp(30px,5.2vw,50px);line-height:1.08;margin:16px 0 12px;letter-spacing:-.02em}
 .hm h1 mark{background:#FFD84D;color:var(--ink);padding:0 8px;border-radius:6px}
 .hm .lead{font-size:18px;color:var(--mut);margin:0 0 18px;max-width:520px}
@@ -46,7 +48,10 @@ body{background:#F7F6F2;color:#16182B}
 <div class="hm">
     <section class="hm-hero">
         <div>
-            <span class="hm-tag">&lt;/&gt; Bilişim Kod · Ekip Görevi</span>
+            <div class="hm-brand">
+                <img src="{{ asset('logo.png') }}" alt="Bilişim Kod" width="521" height="298">
+                <span class="hm-tag">&lt;/&gt; Bilişim Kod · Ekip Görevi</span>
+            </div>
             <h1>Birlikte <mark>kodla</mark>,<br>robotları hedefe ulaştır</h1>
             <p class="lead">2-4 kişilik ekipler aynı haritada ayrı robotları programlar. Komutları sıraya dizin, döngüleri kullanın, robotlar birlikte çalışsın. Hesap ve parola gerekmez.</p>
             <div class="hm-chips">
