@@ -242,6 +242,7 @@
             ileri: { kind: 'action', fn: function () { return intent('forward'); }, help: 'Bir kare ileri gider.' },
             sola_don: { kind: 'action', fn: function () { return intent('turn', { delta: -1 }); }, help: 'Olduğu yerde sola döner.' },
             saga_don: { kind: 'action', fn: function () { return intent('turn', { delta: 1 }); }, help: 'Olduğu yerde sağa döner.' },
+            geri_don: { kind: 'action', fn: function () { return intent('turn', { delta: 2 }); }, help: 'Olduğu yerde arkasını döner.' },
             topla: { kind: 'action', fn: function () { return intent('collect'); }, help: 'Bulunduğu karedeki kristali ya da anahtarı alır. Anahtar tüm ekibin olur.' },
             bekle: { kind: 'action', args: 1, fn: function (n) {
                 if (n === undefined) n = 1;
@@ -277,6 +278,7 @@
         var passive = {};
         (opts.passiveSlots || []).forEach(function (s) { passive[Number(s)] = true; });
         var w = new TeamWorld(level, n);
+        var solo = opts && opts.soloSlot != null ? opts.soloSlot : null;   // yalnız bu robotun sonucu değerlendirilir
         var events = [], frames = [w.snapshot(0)], tick = 0, reason = null, success = false, failRobot = null, collisionCount = 0;
 
         // Derleme
@@ -453,14 +455,15 @@
             var robotsArr = w.robots;
             for (s = 0; s < n && !reason; s++) {
                 var q = robotsArr[s];
+                if (solo !== null && s !== solo) continue;
                 if (q.dead) { reason = q.deathMsg || (ROBOT_NAMES[s] + ' lava bastı! Lav karelerinden kaçınmalısınız.'); failRobot = s; }
                 else if (q.error && !q.arrived) { reason = q.error; failRobot = s; }
                 else if (q.finished && !q.arrived && !q.passive) { reason = 'Program bitti ama ' + ROBOT_NAMES[s] + ' hedefe ulaşmadı.'; failRobot = s; }
             }
             if (reason) break;
-            var allIn = robotsArr.every(function (q) { return q.arrived || q.passive; });
+            var allIn = solo !== null ? robotsArr[solo].arrived : robotsArr.every(function (q) { return q.arrived || q.passive; });
             if (allIn) {
-                if (w.crystalsLeft > 0) { reason = 'Tüm robotlar portala girdi ama ' + w.crystalsLeft + ' kristal toplanmadı.'; break; }
+                if (solo === null && w.crystalsLeft > 0) { reason = 'Tüm robotlar portala girdi ama ' + w.crystalsLeft + ' kristal toplanmadı.'; break; }
                 success = true; break;
             }
             if (tick >= maxTicks) { reason = 'Çok uzun sürdü (' + maxTicks + ' adım). Bir robot sonsuza kadar bekliyor olabilir mi?'; break; }
@@ -471,7 +474,7 @@
         var result = {
             success: success, reason: success ? null : reason, failRobot: success ? null : failRobot,
             ticks: tick, collisions: collisions, blockedCount: blocked, events: events, frames: frames,
-            bonusLeft: w.bonusLeft, bonusTotal: w.map.bonus || 0,
+            bonusLeft: w.bonusLeft, bonusTotal: w.map.bonus || 0, crystalsLeft: w.crystalsLeft,
             perRobot: w.robots.map(function (r) { return { slot: r.slot, moves: r.moves, collisions: r.collisions, arrived: r.arrived, passive: r.passive, error: r.error }; }),
             hash: programsHash(level.id, level.version, programs.slice(0, n))
         };
@@ -497,7 +500,7 @@
         }
         var ok = results.length === grids.length && results.every(function (r) { return r.success; });
         var out = { success: ok, reason: ok ? null : last.reason, failRobot: ok ? null : last.failRobot, failedVariant: ok ? null : last.variant,
-            ticks: ticks, collisions: collisions, variants: results, hash: last.hash,
+            ticks: ticks, collisions: collisions, variants: results, crystalsLeft: last.crystalsLeft, hash: last.hash,
             bonusLeft: results.reduce(function (a, q) { return a + (q.bonusLeft || 0); }, 0), bonusTotal: last.bonusTotal || 0 };
         out.stars = starsFor(out, level);
         return out;

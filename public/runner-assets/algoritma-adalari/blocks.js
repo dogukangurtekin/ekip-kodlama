@@ -43,6 +43,7 @@
         { type: 'aa_ileri', message0: '⬆ 1 kare İLERİ git', previousStatement: null, nextStatement: null, colour: COL.move, tooltip: 'Robot baktığı yönde 1 kare yürür. Önünde duvar, boşluk ya da kapalı kapı varsa çarpar/düşer ve görev başarısız olur; lavda yanar; başka robota denk gelirse ikiniz de yerinizde kalırsınız.  Python: ileri()' },
         { type: 'aa_sola', message0: '↺ SOLA dön (yerinde)', previousStatement: null, nextStatement: null, colour: COL.move, tooltip: 'Robot olduğu yerde sola döner.  Python: sola_don()' },
         { type: 'aa_saga', message0: '↻ SAĞA dön (yerinde)', previousStatement: null, nextStatement: null, colour: COL.move, tooltip: 'Robot olduğu yerde sağa döner.  Python: saga_don()' },
+        { type: 'aa_geri', message0: '⮌ GERİ dön (arkanı dön)', previousStatement: null, nextStatement: null, colour: COL.move, tooltip: 'Robot olduğu yerde arkasını döner (180°).  Python: geri_don()' },
         { type: 'aa_topla', message0: '💎 TOPLA (bu karedeki kristal / anahtar / elmas)', previousStatement: null, nextStatement: null, colour: COL.item, tooltip: 'Üstünde durduğun karedeki kristali, anahtarı ya da elması alır; kare boşsa hata verir. Anahtar tüm ekibindir, her anahtar bir kilitli kapıyı açar ve harcanır.  Python: topla()' },
         { type: 'aa_tekrarla', message0: '%1 kez tekrarla %2 %3', args0: [{ type: 'field_number', name: 'N', value: 3, min: 1, max: 30, precision: 1 }, { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: COL.loop, tooltip: 'İçindeki blokları verilen sayı kadar tekrarlar.  Python: for i in range(3):' },
         { type: 'aa_tekrarla_var', message0: '%1 kez tekrarla %2 %3', args0: [{ type: 'field_input', name: 'VAR', text: 'adim' }, { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], previousStatement: null, nextStatement: null, colour: COL.vari, tooltip: 'Değişkenin değeri kadar tekrarlar.  Python: for j in range(adim):' },
@@ -56,7 +57,7 @@
     ]);
 
     var RESERVED = ['if', 'elif', 'else', 'while', 'for', 'in', 'def', 'return', 'break', 'continue', 'pass', 'and', 'or', 'not', 'True', 'False', 'None',
-        'ileri', 'sola_don', 'saga_don', 'topla', 'onu_bos', 'solu_bos', 'sagi_bos', 'kristal_var', 'hedefte', 'range', 'print', 'i', 'j', 'k',
+        'ileri', 'sola_don', 'saga_don', 'geri_don', 'topla', 'onu_bos', 'solu_bos', 'sagi_bos', 'kristal_var', 'hedefte', 'range', 'print', 'i', 'j', 'k',
         'bekle', 'sinyal_ver', 'sinyali_indir', 'sinyal_var', 'kapi_acik', 'anahtar_sayisi', 'plakada', 'arkadas_onde'];
     function ident(s, fallback) {
         var m = { 'ç': 'c', 'Ç': 'C', 'ğ': 'g', 'Ğ': 'G', 'ı': 'i', 'İ': 'I', 'ö': 'o', 'Ö': 'O', 'ş': 's', 'Ş': 'S', 'ü': 'u', 'Ü': 'U' };
@@ -89,6 +90,7 @@
     F.aa_ileri = function (b) { return tag(b, 'ileri()'); };
     F.aa_sola = function (b) { return tag(b, 'sola_don()'); };
     F.aa_saga = function (b) { return tag(b, 'saga_don()'); };
+    F.aa_geri = function (b) { return tag(b, 'geri_don()'); };
     F.aa_topla = function (b) { return tag(b, 'topla()'); };
     F.aa_tekrarla = function (b) {
         var v = LOOPVARS[Math.min(loopDepth(b), LOOPVARS.length - 1)];
@@ -140,7 +142,7 @@
         function blk(t, extra) { var o = { kind: 'block', type: t }; if (extra) o.fields = extra; return o; }
         if (team) {
             // Ekip Görevi: tüm kavramlar açık + ekip blokları.
-            cats.push({ kind: 'category', name: 'Hareket', colour: COL.move, contents: [{ kind: 'label', text: 'Robotu yürüt, döndür, eşya al' }, blk('aa_ileri'), blk('aa_sola'), blk('aa_saga'), blk('aa_topla')] });
+            cats.push({ kind: 'category', name: 'Hareket', colour: COL.move, contents: [{ kind: 'label', text: 'Robotu yürüt, döndür, eşya al' }, blk('aa_ileri'), blk('aa_sola'), blk('aa_saga'), blk('aa_geri'), blk('aa_topla')] });
             cats.push({ kind: 'category', name: 'Ekip', colour: COL.team, contents: [{ kind: 'label', text: 'Arkadaşını bekle, ışıkla haber ver' }, blk('aa_bekle'), blk('aa_bekle_kadar'), blk('aa_sinyal_ver'), blk('aa_sinyali_indir')] });
             cats.push({ kind: 'category', name: 'Döngüler', colour: COL.loop, contents: [blk('aa_tekrarla'), blk('aa_surece_ekip')] });
             cats.push({ kind: 'category', name: 'Koşullar', colour: COL.logic, contents: [blk('aa_eger_ekip')] });
@@ -163,6 +165,27 @@
         componentStyles: { workspaceBackgroundColour: '#f8fafc', toolboxBackgroundColour: '#ffffff', toolboxForegroundColour: '#0f172a', flyoutBackgroundColour: '#eef2ff', flyoutOpacity: 0.96, scrollbarColour: '#cbd5e1', insertionMarkerColour: '#0ea5e9' }
     });
 
+    // Çöp kutusu ve yakınlaştırma görselleri: Blockly'nin dış sunucudaki küçük PNG'si büyük ekranda pikselli;
+    // aynı yerleşimli vektör dosyayla değiştirilir.
+    // Hem /algoritma-adalari hem Ekip Görevi sayfasında doğru yol: bu betiğin klasörü.
+    var ME = typeof document !== 'undefined' && document.currentScript;
+    var ICONS = (ME ? ME.src.split('?')[0].replace(/[^/]*$/, '') : './') + 'media/sprites.svg';
+    function sharpIcons(container) {
+        var xlink = 'http://www.w3.org/1999/xlink';
+        Array.prototype.forEach.call(container.querySelectorAll('image'), function (img) {
+            var href = img.getAttributeNS(xlink, 'href') || img.getAttribute('href') || '';
+            if (/sprites\.png$/.test(href)) img.setAttributeNS(xlink, 'xlink:href', ICONS);
+        });
+    }
+
+    /** Kutunun boyutu pencere olayı olmadan da değişir (panel açılması, yerleşim); ölçülmezse kaydırma çubukları ortada kalır. */
+    function watchSize(container, ws) {
+        if (typeof ResizeObserver === 'undefined') return null;
+        var ro = new ResizeObserver(function () { if (container.offsetWidth) B.svgResize(ws); });
+        ro.observe(container);
+        return ro;
+    }
+
     var api = {
         create: function (container, world, onChange, loops, team) {
             var mobile = Math.min(window.innerWidth, window.innerHeight) < 600;
@@ -172,6 +195,8 @@
                 move: { scrollbars: true, drag: true, wheel: false },
                 grid: { spacing: 24, length: 2, colour: '#e2e8f0', snap: true }
             });
+            sharpIcons(container);
+            var ro = watchSize(container, ws);
             var self = {
                 ws: ws,
                 world: world,
@@ -190,7 +215,7 @@
                 highlight: function (id) { try { ws.highlightBlock(id || null); } catch (e) { /* silinmiş blok */ } },
                 resize: function () { B.svgResize(ws); },
                 count: function () { return ws.getAllBlocks(false).length; },
-                dispose: function () { ws.dispose(); }
+                dispose: function () { if (ro) ro.disconnect(); ws.dispose(); }
             };
             ws.addChangeListener(function (e) { if (e.isUiEvent) return; if (onChange) onChange(self); });
             return self;
