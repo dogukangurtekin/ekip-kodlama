@@ -269,6 +269,8 @@ class CompetitionController extends Controller
         return CompetitionParticipant::query()
             ->where('competition_room_id', $room->id)
             ->where('is_spectator', false)
+            // Ekip Görevi'nde sıra XP'ye göredir; ilk bitirmek düşük XP'yi öne geçirmez.
+            ->when($room->isTeam(), fn ($q) => $q->orderByDesc('xp_earned'))
             ->orderByDesc('progress_percent')
             ->orderByRaw('finished_at_ms IS NULL')
             ->orderBy('finished_at_ms')
