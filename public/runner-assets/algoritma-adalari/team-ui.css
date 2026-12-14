@@ -517,3 +517,13 @@ body.tm-ed-open { overflow: hidden; }
 /* Çöp kutusu ve yakınlaştırma düğmeleri soluk görünmesin */
 .blocklyTrash{opacity:.85!important}
 .blocklyZoom>image,.blocklyZoom>svg>image{opacity:.9}
+
+/* Mesaj hakkı kullanılınca çubuk uçup gider, hak gelince geri sıçrar. */
+.tm-dock.used { animation: tmDockOut .6s ease-in forwards; pointer-events: none; }
+.tm-dock.back { animation: tmDockIn .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes tmDockOut { 30% { translate: 0 -14px; scale: 1.06; } 100% { translate: 0 130%; scale: .4; opacity: 0; visibility: hidden; } }
+@keyframes tmDockIn { from { translate: 0 130%; scale: .6; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tm-dock.used { animation: none; visibility: hidden; } .tm-dock.back { animation: none; } }
+/* Uyarılar "Yalnız Dene" ve "Hazırım" düğmelerinin altından başlar. */
+.tm-bubbles { top: var(--tm-notice-top, 130px) !important; }
+#pwa-onboard-card { top: var(--tm-notice-top, 14px) !important; }
