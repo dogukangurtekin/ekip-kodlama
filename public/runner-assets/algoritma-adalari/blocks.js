@@ -6,6 +6,14 @@
     var B = root.Blockly;
     if (!B) return;
 
+    // Sitenin genel stili "svg { display: block }" dediği için Blockly'nin display="none" ile gizlediği
+    // kaydırma çubukları (açılır panel kapandıktan sonra) ekranda kalıyordu.
+    if (typeof document !== 'undefined' && document.head) {
+        var fix = document.createElement('style');
+        fix.textContent = '.injectionDiv svg[display="none"], .blocklyFlyout[style*="display: none"] + .blocklyFlyoutScrollbar { display: none !important; }';
+        document.head.appendChild(fix);
+    }
+
     var COL = { move: '#2563eb', item: '#4f46e5', loop: '#f59e0b', logic: '#0891b2', fn: '#dc2626', vari: '#7c3aed' };
     var CONDS = [
         ['hedefte değil', 'not hedefte()'],
