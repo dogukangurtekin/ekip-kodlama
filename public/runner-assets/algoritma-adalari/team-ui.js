@@ -126,6 +126,24 @@
         el('button', { id: 'tmFeedBtn', class: 'tm-dock-hist', type: 'button', title: 'Son mesajlar', onclick: toggleFeed }, '📜'),
         el('div', { id: 'tmFeed', class: 'tm-feed tm-feed-pop', hidden: true, 'aria-live': 'polite' })));
     root.appendChild(el('div', { id: 'tmToast', class: 'tm-toast', role: 'status' }));
+    // mobil: hazır mesajlar sol alttaki ⋮ menüsünde + "telefonu yan çevir" uyarısı
+    (function () {
+        var dock = root.querySelector('#tmDock');
+        function show(on) {
+            dock.classList.toggle('open', on);
+            more.setAttribute('aria-expanded', on ? 'true' : 'false');
+            if (!on) dock.querySelector('#tmFeed').hidden = true;
+        }
+        var more = el('button', { class: 'tm-dock-more', type: 'button', title: 'Hazır mesajlar', 'aria-label': 'Hazır mesajlar', 'aria-expanded': 'false', onclick: function () { show(!dock.classList.contains('open')); } }, '⋮');
+        dock.appendChild(more);
+        dock.querySelector('#tmQuick').addEventListener('click', function (e) { if (e.target.closest('.tm-qbtn')) show(false); });
+        document.addEventListener('click', function (e) { if (!dock.contains(e.target)) show(false); });
+        var turn = el('div', { class: 'tm-turn', role: 'status' },
+            el('i', { 'aria-hidden': 'true', text: '📱' }),
+            el('span', { text: 'Daha rahat oynamak için ekranı yana çevir' }),
+            el('button', { type: 'button', onclick: function () { turn.hidden = true; } }, 'Tamam'));
+        root.appendChild(turn);
+    })();
     // mobil: yüzen düğme ile tam ekran editör + yan çevir uyarısı
     (function () {
         var mq = window.matchMedia('(max-width: 900px), (max-height: 520px) and (pointer: coarse)');
@@ -471,7 +489,12 @@
         box.hidden = delayed; clearTimeout(S.failShow);
         box.className = 'tm-result fancy ' + (r.success ? 'good' : 'bad') + (delayed ? ' fail-bottom' : '');
         var tmx = team(), total = tmx ? tmx.plan.length : 0, isLast = !!fromRun && S.levelIndex + 1 >= total;
-        if (r.success) {
+        if (r.success && r.mineOnly) {
+            box.appendChild(el('div', { class: 'tm-rs-fail', text: '✅' }));
+            box.appendChild(el('h3', { class: 'tm-rs-title', text: 'Senin robotun hedefe ulaştı' }));
+            box.appendChild(el('p', { class: 'tm-rs-reason', text: 'Senin kodun bu denemede çalıştı. Bölümün geçmesi için arkadaşlarının robotları da hedefe ulaşmalı.' }));
+            box.appendChild(el('p', { class: 'tm-rs-note', text: (r.crystalsLeft > 0 ? 'Haritada hâlâ kristal var: kendi yolundakileri topladığından emin ol. ' : '') + 'Hazır olunca "Hazırım" düğmesine bas; herkes hazır olunca ekip birlikte çalışır.' }));
+        } else if (r.success) {
             var st = r.stars || 0;
             var head = !fromRun ? 'Deneme başarılı' : (st === 3 ? 'Mükemmel ekip!' : (st === 2 ? 'Harika iş!' : 'Başardınız!'));
             if (fromRun && st >= 2) {
@@ -494,7 +517,8 @@
             if (fromRun) { ding(st === 3 ? 'all' : 'ready'); }
         } else {
             box.appendChild(el('div', { class: 'tm-rs-fail', text: '💥' }));
-            box.appendChild(el('h3', { class: 'tm-rs-title', text: fromRun ? 'Bu sefer olmadı' : 'Deneme başarısız' }));
+            box.appendChild(el('h3', { class: 'tm-rs-title', text: fromRun ? 'Bu sefer olmadı' : (r.mineOnly && !r.mineFailed ? 'Tek başına tamamlanamadı' : 'Deneme başarısız') }));
+            if (r.mineOnly && !r.mineFailed) box.appendChild(el('p', { class: 'tm-rs-note', text: 'Bu bölümde kapı, plaka ya da anahtar için arkadaşının robotu gerekebilir; kodun yanlış olmayabilir.' }));
             box.appendChild(el('p', { class: 'tm-rs-reason', text: r.reason || 'Görev tamamlanamadı.' }));
             var marked = document.querySelectorAll('#tmTimeline .tm-tl-mark.bad, #tmTimeline .tm-tl-mark.warn').length > 0;
             box.appendChild(el('p', { class: 'tm-rs-note', text: (marked ? 'Zaman çizelgesindeki kırmızı/turuncu işaretlere tıklayıp ne olduğunu incele. ' : 'Robotların yolunu adım adım oynatıp incele. ') + 'Programını düzelt ve yeniden “Hazırım” de.' }));
@@ -543,6 +567,18 @@
         });
         d.hidden = false;
     }
+    /** Ekip denemesi olmadıysa yalnız kendi robotuna bakılır: arkadaşın eksik ya da yanlış kodu "senin kodun yanlış" sayılmaz. */
+    function judgeMine(programs, passive, mine) {
+        var res = T.simulateLevel(S.level, programs, { passiveSlots: passive, soloSlot: mine });
+        if (!res.success) {
+            var others = [], alone = programs.map(function (p, i) { if (i === mine) return p; others.push(i); return { lang: 'python', code: '' }; });
+            var solo = T.simulateLevel(S.level, alone, { passiveSlots: others, soloSlot: mine });
+            if (solo.success) res = solo;
+        }
+        res.mineOnly = true;
+        res.mineFailed = !res.success && res.failRobot === mine;
+        return res;
+    }
     function tryAlone() {
         if (gameOver()) return;
         var tm = team(); if (!tm || !S.level) return;
@@ -557,6 +593,7 @@
             else programs.push({ lang: 'python', code: code });
         }
         var res = T.simulateLevel(S.level, programs, { passiveSlots: passive });
+        if (!res.success && S.level.robots > 1) res = judgeMine(programs, passive, tm.my_slot);
         if (passive.length) toast('Programı bilinmeyen arkadaşların robotu bekliyor: ' + passive.map(function (x) { return x + 1; }).join(', ') + '. robot.', '');
         startPlayback(res, S.level, function (r) { showResult(r, false); });
     }
@@ -658,6 +695,7 @@
         { id: 'komut', title: '🏃 Hareket ve eşya komutları', rows: [
             ['ileri()', '⬆ ileri git', 'Baktığın yönde 1 kare ilerler. Önünde duvar, boşluk ya da kapalı kapı varsa robot ÇARPAR ya da düşer ve görev başarısız olur; lav varsa yanar. Başka robot varsa ikiniz de o adım yerinizde kalırsınız (çarpışma, 3 yıldızı götürür).'],
             ['sola_don() / saga_don()', '↺ ↻ dön', 'Olduğun yerde 90° döner, ilerlemez. Dönmek de 1 adım sürer.'],
+            ['geri_don()', '⮌ geri dön', 'Olduğun yerde arkanı dönersin (180°), ilerlemez. 1 adım sürer.'],
             ['topla()', '💎 topla', 'Üstünde durduğun karedeki kristali, anahtarı ya da elması alır. O karede eşya yoksa hata verir, o yüzden önce üstüne yürü.'],
             ['bekle() / bekle(3)', '⏳ N adım bekle', 'Yerinde durur; zamanlama için kullanılır (arkadaşın plakada beklesin, canavar geçsin).']] },
         { id: 'sensor', title: '👀 Sensörler (koşullarda kullan)', rows: [
