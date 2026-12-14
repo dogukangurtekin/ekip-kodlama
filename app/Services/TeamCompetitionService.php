@@ -641,8 +641,9 @@ class TeamCompetitionService
             ];
         }
         usort($rows, function ($a, $b) {
-            return [$b['levels_done'], $b['stars_total'], $a['best_ticks_total'], $a['collisions_total'], $a['finished_at_ms'] ?? PHP_INT_MAX, $a['team_no']]
-                <=> [$a['levels_done'], $a['stars_total'], $b['best_ticks_total'], $b['collisions_total'], $b['finished_at_ms'] ?? PHP_INT_MAX, $b['team_no']];
+            // Önce XP; eşitse bölüm ve yıldız; bitirme zamanı ancak bunlar da eşitse bakılır.
+            return [$b['xp_per_member'], $b['levels_done'], $b['stars_total'], $a['finished_at_ms'] ?? PHP_INT_MAX, $a['best_ticks_total'], $a['collisions_total'], $a['team_no']]
+                <=> [$a['xp_per_member'], $a['levels_done'], $a['stars_total'], $b['finished_at_ms'] ?? PHP_INT_MAX, $b['best_ticks_total'], $b['collisions_total'], $b['team_no']];
         });
 
         return $rows;
